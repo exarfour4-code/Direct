@@ -1,0 +1,81 @@
+name: Build NEPILA Battle Arena
+on:
+  push:
+    paths:
+      - 'NEPILA/**'
+      - '.github/workflows/build-nepila.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform
+        run: |
+          flutter create --platforms=android --org com.nepila --project-name battle_arena /tmp/nepila_shell
+          cp -R /tmp/nepila_shell/android NEPILA/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('NEPILA/android/app/src/main/AndroidManifest.xml')
+          s = manifest.read_text()
+          s = re.sub(r'android:label="[^"]+"', 'android:label="NEPILA: BATTLE ARENA"', s, count=1)
+          s = re.sub(r'(android:name="\.MainActivity")', r'\1 android:screenOrientation="landscape"', s, count=1)
+          manifest.write_text(s)
+          gradle = Path('NEPILA/android/app/build.gradle.kts')
+          if gradle.exists():
+              s = gradle.read_text().replace('minSdk = flutter.minSdkVersion', 'minSdk = 24')
+              gradle.write_text(s)
+          PY
+
+      - name: Install packages and analyze
+        working-directory: NEPILA
+        run: |
+          flutter pub get
+          flutter analyze --no-pub --no-fatal-infos
+
+      - name: Build installable Android APK
+        working-directory: NEPILA
+        run: flutter build apk --release
+
+      - name: Prepare PC and Android downloads
+        run: |
+          mkdir -p dist/pc
+          cp NEPILA/build/app/outputs/flutter-apk/app-release.apk dist/NEPILA-ANDROID.apk
+          cp NEPILA/assets/game/index.html dist/pc/index.html
+          cp NEPILA/README-game.md dist/pc/README.txt
+          cd dist/pc && zip -r ../NEPILA-PC-WEB.zip .
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEPILA-ANDROID-APK
+          path: dist/NEPILA-ANDROID.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload PC web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEPILA-PC-WEB
+          path: dist/NEPILA-PC-WEB.zip
+          if-no-files-found: error
+          retention-days: 14
