@@ -1,0 +1,1 @@
+# NEPILA: BATTLE ARENA\n\nSource NEPILA Battle Arena diletakkan di folder `NEPILA/`. Direktori proyek DIRECT tidak digunakan di repository ini.\n
