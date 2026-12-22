@@ -50,7 +50,7 @@ class _GameScreenState extends State<GameScreen> {
             if (mounted) setState(() => _loading = false);
           },
           onWebResourceError: (error) {
-            if (error.isForMainFrame && mounted) {
+            if (error.isForMainFrame == true && mounted) {
               setState(() {
                 _loading = false;
                 _error = error.description;
