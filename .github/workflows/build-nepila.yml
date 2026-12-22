@@ -43,6 +43,7 @@ jobs:
           gradle = Path('NEPILA/android/app/build.gradle.kts')
           if gradle.exists():
               s = gradle.read_text().replace('minSdk = flutter.minSdkVersion', 'minSdk = 24')
+              s = s.replace('ndkVersion = flutter.ndkVersion', '')
               s = s.replace('android {', """android {
               lint {
                   checkReleaseBuilds = false
@@ -103,3 +104,5 @@ jobs:
 # Disable the faulty Android Lint vital-analysis task in dependency modules.
 
 # Fix literal Gradle newline injection.
+
+# This WebView-only game has no native C/C++ compilation; avoid unnecessary NDK download.
