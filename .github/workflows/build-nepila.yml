@@ -79,3 +79,5 @@ jobs:
           path: dist/NEPILA-PC-WEB.zip
           if-no-files-found: error
           retention-days: 14
+
+# Workflow revision: trigger initial Android and PC build.
