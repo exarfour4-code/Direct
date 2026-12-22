@@ -57,7 +57,6 @@ class _GameScreenState extends State<GameScreen> {
               });
             }
           },
-          onNavigationRequest: (_) => NavigationDecision.prevent,
         ),
       );
     _loadGame();
